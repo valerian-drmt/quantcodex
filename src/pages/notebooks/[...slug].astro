@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+import { notebooks } from '../../lib/content';
+
+export function getStaticPaths() {
+  return notebooks.map((notebook) => ({ params: { slug: notebook.slug }, props: { notebook } }));
+}
+
+const { notebook } = Astro.props;
+---
+<Base title={notebook.title} active="notebooks" bodyClass="app">
+  <div class="container nb-title">
+    <a href={url('notebooks/')}>← All notebooks</a>
+    <h1>{notebook.title}</h1>
+  </div>
+
+  <div class="container nb-layout">
+    <div class="nb-side">
+      <nav class="glass nb-toc" aria-label="Contents">
+        <span>Contents</span>
+        {notebook.sections.map((s, i) => (
+          <a href={`#${s.id}`} aria-current={i === 0 ? 'location' : undefined} data-toc={s.id}>{s.title}</a>
+        ))}
+      </nav>
+      <div class="nb-tools">
+        <button type="button" class="btn glassy" data-code-toggle>Show code</button>
+      </div>
+    </div>
+
+    <article class="glass nb-panel">
+      <div class="nb-scroll prose hide-code" data-scroll>
+        {notebook.sections.map((s) => (
+          <section class="nb-section" id={s.id} data-section>
+            {s.id === 'introduction' && <h2>Introduction</h2>}
+            <Fragment set:html={s.html} />
+          </section>
+        ))}
+      </div>
+    </article>
+  </div>
+</Base>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('[data-scroll]')!;
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+
+  // The contents panel keeps the exact place it has when the page opens.
+  const side = document.querySelector<HTMLElement>('.nb-side')!;
+  const place = () => {
+    side.style.position = 'static';
+    const top = side.getBoundingClientRect().top + window.scrollY;
+    side.style.position = '';
+    document.documentElement.style.setProperty('--side-top', `${Math.round(top)}px`);
+  };
+  place();
+  window.addEventListener('resize', place);
+
+  // Highlight the section being read. The page itself scrolls; the contents stay on the side.
+  const update = () => {
+    let current = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top < 240) current = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections.length - 1;
+    links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    const target = document.getElementById(a.dataset.toc!);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', `#${target.id}`);
+  }));
+
+  // Show / hide all code cells.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-code-toggle]')!;
+  toggle.addEventListener('click', () => {
+    const hidden = panel.classList.toggle('hide-code');
+    toggle.textContent = hidden ? 'Show code' : 'Hide code';
+  });
+</script>
