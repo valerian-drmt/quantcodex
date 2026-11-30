@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, url } from '../lib/site';
+import { notebooks, games } from '../lib/content';
+
+const latestNotebooks = notebooks.slice(0, 3);
+const latestGames = [...games].reverse().slice(0, 3);
+---
+<Base>
+  <div class="container page" style="gap: 36px">
+    <section class="hero">
+      <h1>QuantCodex</h1>
+      <p>{SITE.description}</p>
+      <div class="social">
+        <span class="by">Built by <strong>{SITE.author}</strong></span>
+        <a class="btn glassy" href={SITE.github}>GitHub ↗</a>
+        <a class="btn glassy" href={SITE.linkedin}>LinkedIn ↗</a>
+      </div>
+    </section>
+
+    <div class="sections">
+      <section class="glass section-card">
+        <div>
+          <h2><a href={url('notebooks/')}>Notebooks</a></h2>
+        </div>
+        <p>The tools of quantitative research, one per notebook: each starts from a decision, derives its formulas step by step, then tests them on simulations and real data.</p>
+        <div class="latest">
+          <h3>Latest</h3>
+          <ul>
+            {latestNotebooks.map((n) => (
+              <li><a href={url(`notebooks/${n.slug}/`)}><span>{n.title}</span><span>{n.domain}</span></a></li>
+            ))}
+          </ul>
+          <a class="btn" href={url('notebooks/')} style="align-self: flex-start; margin-top: 6px">All notebooks</a>
+        </div>
+      </section>
+
+      <section class="glass section-card">
+        <div>
+          <h2><a href={url('games/')}>Game modelling</a></h2>
+        </div>
+        <p>Probability games and game theory, modelled end to end: rules, exact EV or equilibrium, and the proof behind the optimal strategy.</p>
+        <div class="latest">
+          <h3>Latest</h3>
+          {latestGames.length === 0
+            ? <p style="font-size: 14px">The first games are on their way.</p>
+            : (
+              <ul>
+                {latestGames.map((g) => (
+                  <li><a href={url(`games/${g.slug}/`)}><span>{g.title}</span><span>{g.family.toLowerCase()}</span></a></li>
+                ))}
+              </ul>
+            )}
+          <a class="btn" href={url('games/')} style="align-self: flex-start; margin-top: 6px">All games</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>
