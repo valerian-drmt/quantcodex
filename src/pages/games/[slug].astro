@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+import { games, type Game } from '../../lib/content';
+
+export function getStaticPaths() {
+  return games.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+---
+<Base title={game.title} active="games">
+  <div class="container page" style="gap: 18px">
+    <div class="entry-top">
+      <a class="btn glassy" href={url('games/')}>← All games</a>
+    </div>
+
+    <section class="glass game-head">
+      <div class="entry-head">
+        <h1>{game.title}</h1>
+        <div class="tags">
+          {game.status && <span class="pill accent">{game.status}</span>}
+          <span class="pill">{game.family}</span>
+        </div>
+      </div>
+      <p class="summary">{game.summary}</p>
+      {game.rules && (
+        <details class="game-rules">
+          <summary>Rules</summary>
+          <div class="prose" set:html={game.rules} />
+        </details>
+      )}
+    </section>
+
+    <div class="game-panels">
+      <div class="game-col">
+        <section class="glass game-panel" data-panel="play">
+          <h2 class="sr-only">Play</h2>
+          <div data-game={game.slug}>
+            <p class="placeholder">The game is not playable yet.</p>
+          </div>
+        </section>
+        <section class="glass game-panel" data-panel="tracking">
+          <h2 class="sr-only">Cards seen and bankroll</h2>
+          <div data-tracking></div>
+        </section>
+      </div>
+      <section class="glass game-panel is-collapsed" data-panel="live">
+        <div class="panel-head">
+          <h2>Live probabilities</h2>
+          <button type="button" class="icon-btn" data-live-toggle aria-pressed="true" aria-label="Show the live probabilities" title="Hide or show the live probabilities">
+            <svg data-eye-open hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <svg data-eye-closed width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.900 10.900 0 0 1 12 5c6.400 0 10 7 10 7a17.600 17.600 0 0 1-3.300 4.200"></path><path d="M6.400 6.500A17.300 17.300 0 0 0 2 12s3.600 7 10 7a10.400 10.400 0 0 0 4.700-1.100"></path><path d="M9.900 9.900a3 3 0 0 0 4.200 4.200"></path></svg>
+          </button>
+        </div>
+        <div class="live-body" data-live>
+          <p class="placeholder">Odds of each outcome, edge and best stake, updated after every card.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="glass game-panel" data-panel="proof">
+      <h2>Model and proof</h2>
+      {game.proof
+        ? <div class="prose game-proof" set:html={game.proof} />
+        : <p class="placeholder">The model of the game and the derivation of its expected value will appear here.</p>}
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { loaders } from '../../games';
+  document.querySelectorAll<HTMLElement>('[data-game]').forEach(async (root) => {
+    const load = loaders[root.dataset.game ?? ''];
+    const live = document.querySelector<HTMLElement>('[data-live]');
+    if (load) (await load()).mount(root, live, document.querySelector<HTMLElement>('[data-tracking]'));
+  });
+
+  // Each eye button hides the content of its panel, to play without the answer in sight.
+  document.querySelectorAll<HTMLButtonElement>('[data-live-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const hidden = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(hidden));
+      button.setAttribute('aria-label', (button.getAttribute('aria-label') ?? '').replace(/^(Show|Hide)/, hidden ? 'Show' : 'Hide'));
+      button.closest('.game-panel')?.classList.toggle('is-collapsed', hidden);
+      button.querySelector('[data-eye-open]')?.toggleAttribute('hidden', hidden);
+      button.querySelector('[data-eye-closed]')?.toggleAttribute('hidden', !hidden);
+    });
+  });
+</script>

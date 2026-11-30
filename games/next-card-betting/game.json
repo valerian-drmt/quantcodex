@@ -1,0 +1,7 @@
+{
+  "order": 1,
+  "title": "Next card betting",
+  "family": "Betting / probability",
+  "summary": "Bet on whether the next card is higher, equal or lower.",
+  "concepts": ["Card counting", "Expected value", "Kelly criterion"]
+}

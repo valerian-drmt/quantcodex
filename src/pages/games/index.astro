@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/site';
+import { games } from '../../lib/content';
+import GameArt from '../../components/GameArt.astro';
+---
+<Base title="Games" active="games">
+  <div class="container page">
+    <h1 class="page-title">Game modelling</h1>
+    {games.length === 0 ? (
+      <div class="glass soon">
+        <p>The first games are on their way.</p>
+      </div>
+    ) : (
+      <div class="game-grid">
+        {games.map((game) => (
+          <a class="glass game-card" href={url(`games/${game.slug}/`)}>
+            <GameArt slug={game.slug} />
+            {game.status && <div class="top"><span class="pill accent">{game.status}</span></div>}
+            <h2>{game.title}</h2>
+            <p>{game.summary}</p>
+            <span class="go">Open the game →</span>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Base>

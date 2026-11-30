@@ -1,0 +1,17 @@
+---
+// Small illustration shown on a game's card in the games list. One drawing per game slug.
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+{slug === 'next-card-betting' && (
+  <div class="game-art" aria-hidden="true">
+    <div class="pcard small"><span>4</span><span>♣</span></div>
+    <div class="pcard red"><span>9</span><span>♥</span></div>
+    <div class="pcard back"><span>?</span></div>
+    <div class="game-art-bets">
+      <span class="lower">↓</span>
+      <span class="equal">=</span>
+      <span class="higher">↑</span>
+    </div>
+  </div>
+)}
