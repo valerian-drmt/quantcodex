@@ -606,3 +606,23 @@ body.app { height: auto; overflow: visible; }
 .game-proof details ul { list-style: none; padding: 0; margin-top: 0; margin-bottom: 4px; display: grid; gap: 10px; }
 .game-proof details li { padding: 10px 16px 12px; line-height: 1.75; border-left: 2px solid rgba(143, 170, 255, 0.55); border-radius: 0 12px 12px 0; background: rgba(255, 255, 255, 0.035); color: var(--text-2); }
 .game-proof details li > em:first-child { display: block; margin-bottom: 2px; font-style: normal; font-weight: 600; color: var(--text); }
+
+/* Notebooks: folded proofs (same layout as the game proofs) and the reference card */
+.nb-section details { margin: 0 0 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.nb-section summary { padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--accent); }
+.nb-section details[open] summary { border-bottom: 1px solid var(--line); }
+.nb-section details > :not(summary) { margin-left: 16px; margin-right: 16px; }
+.nb-section details > summary + * { margin-top: 12px; }
+.nb-section details { padding-bottom: 6px; }
+.nb-section details h4 { margin-top: 26px; margin-bottom: 8px; font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); }
+.nb-section details > summary + h4 { margin-top: 16px; }
+.nb-section details p { margin-bottom: 8px; }
+.nb-section details p:has(> strong:first-child) { margin-top: 20px; margin-bottom: 4px; color: var(--text-2); }
+.nb-section details .math-block { margin: 2px 0 10px; padding: 10px 0; }
+.nb-section details ul { list-style: none; padding: 0; margin-top: 0; margin-bottom: 4px; display: grid; gap: 10px; }
+.nb-section details li { padding: 10px 16px 12px; line-height: 1.75; border-left: 2px solid rgba(143, 170, 255, 0.55); border-radius: 0 12px 12px 0; background: rgba(255, 255, 255, 0.035); color: var(--text-2); }
+.nb-section details li > em:first-child { display: block; margin-bottom: 2px; font-style: normal; font-weight: 600; color: var(--text); }
+.nb-section details { max-width: 900px; }
+.ref-card { margin: 6px 0 18px; padding: 18px 24px 8px; border-radius: 18px; border: 1px solid var(--line); border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.035); }
+.ref-card .math-block { margin: 4px 0 12px; }
+.plotly-fig { width: 100%; max-width: 1100px; min-height: 440px; border-radius: 16px; overflow: hidden; color: var(--muted); font-size: 14px; }

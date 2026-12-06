@@ -75,6 +75,22 @@ const { notebook } = Astro.props;
     history.replaceState(null, '', `#${target.id}`);
   }));
 
+  // Interactive figures (sliders, animations): the library is loaded only on pages that have one.
+  const PLOTLY = 'https://cdn.plot.ly/plotly-basic-4.1.1.min.js';
+  const figures = Array.from(document.querySelectorAll<HTMLElement>('.plotly-fig'));
+  if (figures.length > 0) {
+    const script = document.createElement('script');
+    script.src = PLOTLY;
+    script.onload = () => figures.forEach(async (el) => {
+      const fig = await (await fetch(el.dataset.src!)).json();
+      const Plotly = (window as any).Plotly;
+      await Plotly.newPlot(el, fig.data, { ...fig.layout, autosize: true }, { responsive: true, displayModeBar: false });
+      if (fig.frames) await Plotly.addFrames(el, fig.frames);
+    });
+    script.onerror = () => figures.forEach((el) => (el.textContent = 'This interactive figure could not be loaded.'));
+    document.head.appendChild(script);
+  }
+
   // Show / hide all code cells.
   const toggle = document.querySelector<HTMLButtonElement>('[data-code-toggle]')!;
   toggle.addEventListener('click', () => {

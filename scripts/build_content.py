@@ -134,6 +134,10 @@ def render_output(output: dict, asset_dir: Path, asset_url: str, name: str) -> s
         return f"<pre>{html.escape(''.join(output.get('text', '')).rstrip())}</pre>"
     if kind == "error":
         return f"<pre>{html.escape(output.get('ename', '') + ': ' + output.get('evalue', ''))}</pre>"
+    if "application/vnd.plotly.v1+json" in data:  # interactive figure: drawn in the browser from its JSON
+        asset_dir.mkdir(parents=True, exist_ok=True)
+        (asset_dir / f"{name}.json").write_text(json.dumps(data["application/vnd.plotly.v1+json"], separators=(",", ":")), encoding="utf-8")
+        return f'<div class="plotly-fig" data-src="{asset_url}/{name}.json"></div>'
     if "image/png" in data:
         raw = data["image/png"]
         raw = "".join(raw) if isinstance(raw, list) else raw
@@ -144,6 +148,8 @@ def render_output(output: dict, asset_dir: Path, asset_url: str, name: str) -> s
         frag = "".join(data["text/html"])
         frag = re.sub(r"<style.*?</style>|<script.*?</script>", "", frag, flags=re.S)
         frag = re.sub(r'\s(border|class|style)="[^"]*"', "", frag)
+        if not strip_tags(frag).strip():  # nothing left to show (an output that was only a script)
+            return None
         return f'<div class="html">{frag}</div>'
     if "text/plain" in data:
         return f"<pre>{html.escape(''.join(data['text/plain']))}</pre>"
