@@ -168,8 +168,14 @@ def build_notebook(path: Path, base_url: str) -> dict:
     title, intro_text = rel.name.replace("_", " ").capitalize(), ""
     sections = [{"id": "introduction", "title": "Introduction", "html": []}]
     first_markdown = True
+    cells = nb.get("cells", [])
+    lead = ""  # text kept for the top of the notebook-style cell that follows
 
-    for index, cell in enumerate(nb.get("cells", [])):
+    def is_pinned(c: dict) -> bool:
+        # a code cell tagged "show-code" is shown as in a notebook: its text, its code and its raw output in one box
+        return c.get("cell_type") == "code" and "show-code" in (c.get("metadata", {}).get("tags") or [])
+
+    for index, cell in enumerate(cells):
         src = "".join(cell.get("source", ""))
         if cell.get("cell_type") == "markdown":
             if first_markdown:
@@ -179,6 +185,11 @@ def build_notebook(path: Path, base_url: str) -> dict:
                     title, src = m.group(1).strip(), src[m.end():]
                 intro_text = strip_tags(markdown.markdown(src.split("\n\n")[0])) if src.strip() else ""
             rendered = render_markdown(src)
+            if index + 1 < len(cells) and is_pinned(cells[index + 1]):
+                # the text under the last heading goes into the box of the next cell; the headings stay where they are
+                ends = [m.end() for m in re.finditer(r"</h[2-4]>", rendered)]
+                at = ends[-1] if ends else 0
+                rendered, lead = rendered[:at], rendered[at:].strip()
             for piece in re.split(r"(?=<h2>)", rendered):
                 head = re.match(r"<h2>(.*?)</h2>", piece, flags=re.S)
                 if head:
@@ -189,9 +200,18 @@ def build_notebook(path: Path, base_url: str) -> dict:
         elif cell.get("cell_type") == "code":
             number = cell.get("execution_count") or ""
             code = highlight(src, PythonLexer(), CODE_FORMATTER).rstrip("\n")
-            block = [f'<div class="cell-code"><div class="bar"><span>In [{number}]</span><span>python</span></div><pre>{code}</pre></div>']
+            pinned = " pinned" if is_pinned(cell) else ""  # stays visible when the code of the page is hidden
+            block = [f'<div class="cell-code{pinned}"><div class="bar"><span>In [{number}]</span><span>python</span></div><pre>{code}</pre></div>']
             outputs = [render_output(o, asset_dir, asset_url, f"cell{index:02d}_{k}") for k, o in enumerate(cell.get("outputs", []))]
             outputs = [o for o in outputs if o]
+            if pinned:
+                if lead:
+                    block.insert(0, f'<div class="cell-text">{lead}</div>')
+                    lead = ""
+                label = f'<div class="bar"><span>Out [{number}]</span></div>' if outputs else ""
+                block.append(f'<div class="cell-out">{label}{"".join(outputs)}</div>')
+                sections[-1]["html"].append(f'<div class="nb-cell">{"".join(block)}</div>')
+                continue
             block.append(f'<div class="cell-out">{"".join(outputs)}</div>')
             sections[-1]["html"].append("".join(block))
 

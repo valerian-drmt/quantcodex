@@ -262,7 +262,21 @@ body.app main { flex: 1 1 auto; display: flex; flex-direction: column; min-heigh
 .cell-out pre { margin: 0; padding: 14px 18px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; color: var(--text-2); border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); }
 .cell-out img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.08); }
 .cell-out .html { overflow-x: auto; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 4px 6px; font-family: var(--font-mono); }
-.hide-code .cell-code { display: none; }
+.hide-code .cell-code:not(.pinned) { display: none; }
+/* A cell shown as in a notebook: the code and its raw output in one box. */
+.nb-cell { margin: 4px 0 22px; border-radius: 18px; overflow: hidden; background: rgba(8, 10, 14, 0.72); border: 1px solid var(--line); }
+.nb-cell .cell-text { padding: 16px 18px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
+.nb-cell .cell-text > :first-child { margin-top: 0; }
+.nb-cell .cell-code { margin: 0; border: 0; border-radius: 0; background: none; }
+.nb-cell .cell-out { margin: 0; gap: 0; border-top: 1px solid rgba(255, 255, 255, 0.10); }
+.nb-cell .cell-out .bar { padding: 8px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-family: var(--font-mono); font-size: 12px; color: #8a90a0; }
+.nb-cell .cell-out pre { padding: 12px 18px; border: 0; border-radius: 0; background: none; color: #e6edf3; }
+.nb-cell .cell-out .html { padding: 6px 18px 14px; border: 0; border-radius: 0; background: none; }
+.nb-cell .cell-out table { width: auto; margin: 0; font-family: var(--font-mono); font-size: 13px; }
+.nb-cell .cell-out th, .nb-cell .cell-out td { padding: 5px 14px; text-align: right; border-bottom: 0; white-space: nowrap; }
+.nb-cell .cell-out th { color: var(--text); font-weight: 600; }
+.nb-cell .cell-out thead th { border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+.nb-cell .cell-out tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
 @media (max-width: 760px) {
   body.app { height: auto; overflow: visible; }
   .nb-side { max-width: none; }

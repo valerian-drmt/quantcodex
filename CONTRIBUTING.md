@@ -18,7 +18,7 @@ Add a Jupyter notebook to `notebooks/`, write it and run it. How to structure it
   "quantcodex": { "domain": "pricing", "summary": "Characteristic-function pricing and least-squares fit to a smile" }
   ```
   Without a domain the notebook is filed under `general`; without a summary the first paragraph is used.
-- A notebook still to write is listed in `.gitignore` so that it is not published empty. Remove its line when it is ready.
+- A notebook still to write stays in `notebooks/local/`, a folder that git ignores, so that it is not published empty. Move it to `notebooks/` when it is ready.
 - The packages needed to run the notebooks are in `requirements-notebooks.txt`. They are not needed to build the site.
 
 ### A game

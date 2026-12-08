@@ -8,17 +8,17 @@ Nothing to install and no account needed: everything is read in the browser.
 
 ## What you will find
 
-| Section | What it is | Status |
-|---|---|---|
-| [Notebooks](https://valerian-drmt.github.io/quantcodex/notebooks/) | The tools of quantitative research, one per notebook, each built around a decision: formulas derived step by step, simulations and real data | First notebook available |
-| [Game modelling](https://valerian-drmt.github.io/quantcodex/games/) | Probability games and game theory: rules, exact expected value or equilibrium, and the proof behind the optimal strategy | First game available |
+| Section | What it is |
+|---|---|
+| [Notebooks](https://valerian-drmt.github.io/quantcodex/notebooks/) | The tools of quantitative research, one per notebook, each built around a decision: formulas derived step by step, simulations and real data |
+| [Game modelling](https://valerian-drmt.github.io/quantcodex/games/) | Probability games and game theory: rules, exact expected value or equilibrium, and the proof behind the optimal strategy |
 
 ## How to use it
 
 ### Notebooks
 
 - Filter the list by domain to find a topic.
-- Each notebook follows the same path: a decision to make, a guess to commit to, the tool built step by step, a test in a simulated world where the truth is known, then the cases where the tool breaks, ending on real data.
+- Each notebook follows the same path: a decision to make, the tool built step by step, a test in a simulated world where the truth is known, then the cases where the tool breaks, ending on real data.
 - The contents panel on the side follows the headings as you scroll.
 - The page shows the text, the formulas and the charts. The code is hidden by default; one button shows it.
 
